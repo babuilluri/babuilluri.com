@@ -64,6 +64,8 @@
       <a href="teaching.html" class="hover:underline">Teaching</a>
       <a href="demos.html" class="hover:underline">Demos</a>
       <a href="contact.html" class="hover:underline">Contact</a>
+      <a href="https://www.linkedin.com/in/babu-illuri-07a7a8216/" target="_blank" rel="noopener" class="hover:underline">LinkedIn</a>
+      <a href="https://github.com/babuilluri" target="_blank" rel="noopener" class="hover:underline">GitHub</a>
     </div>
   </div>
 </footer>`;

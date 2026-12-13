@@ -2,7 +2,7 @@
 
 Website of Babu Illuri, Associate Professor, Vardhaman College of Engineering, Hyderabad.
 
-**Live site:** https://babuilluri.github.io/babuilluri.com/
+**Live site:** https://babuilluri.github.io/
 
 | Page | Contents |
 |------|----------|

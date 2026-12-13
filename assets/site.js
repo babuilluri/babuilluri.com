@@ -7,7 +7,6 @@
     ['fpga', 'fpga-projects.html', 'FPGA Projects'],
     ['asic', 'asic-projects.html', 'ASIC Projects'],
     ['demos', 'demos.html', 'Interactive Demos'],
-    ['pubs', 'publications.html', 'Publications'],
     ['teaching', 'teaching.html', 'Teaching'],
     ['github', 'teaching.html#github', 'GitHub'],
     ['contact', 'contact.html', 'CV & Contact'],
@@ -62,7 +61,6 @@
     <div class="flex flex-wrap md:justify-end content-start gap-x-gutter-md gap-y-gutter-xs text-label-sm primary">
       <a href="index.html" class="hover:underline">Home</a>
       <a href="research.html" class="hover:underline">Research</a>
-      <a href="publications.html" class="hover:underline">Publications</a>
       <a href="teaching.html" class="hover:underline">Teaching</a>
       <a href="demos.html" class="hover:underline">Demos</a>
       <a href="contact.html" class="hover:underline">Contact</a>

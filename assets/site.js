@@ -125,5 +125,47 @@
       document.body.appendChild(box);
     }
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') document.getElementById('lightbox')?.remove(); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { document.getElementById('lightbox')?.remove(); document.getElementById('pay-box')?.remove(); }
+  });
+
+  // Lecture notes: show a UPI payment screen (₹49) before the PDF download.
+  const UPI = { id: 'babuilluri@ybl', name: 'Babu Illuri', amount: 49 };
+  const upiLink = (note) => `upi://pay?pa=${UPI.id}&pn=${encodeURIComponent(UPI.name)}&am=${UPI.amount}.00&cu=INR&tn=${encodeURIComponent(note)}`;
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href*="Lecture_Notes.pdf"]');
+    if (!a || !a.getAttribute('href')) return;
+    e.preventDefault();
+    const title = a.href.includes('Verilog') ? 'Verilog HDL lecture notes' : 'FPGA & PYNQ-Z2 lecture notes';
+    const box = document.createElement('div');
+    box.id = 'pay-box';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', 'Pay for ' + title);
+    box.style.cssText = 'position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.7)';
+    box.innerHTML = `
+      <div class="card p-gutter-lg flex flex-col gap-gutter-md text-center" style="max-width:380px;width:100%;max-height:100%;overflow:auto">
+        <span class="eyebrow">Lecture notes · PDF</span>
+        <h2 class="font-headline text-title-lg"></h2>
+        <p class="font-headline" style="font-size:2.25rem;line-height:1">₹${UPI.amount}</p>
+        <p class="text-label-sm muted">Pay with any UPI app: PhonePe, Google Pay, Paytm or BHIM.</p>
+        <a class="btn btn-primary justify-center" data-upi>Pay ₹${UPI.amount} with UPI app</a>
+        <img src="assets/img/upi-qr.svg" alt="UPI QR code to pay ₹${UPI.amount} to ${UPI.id}" width="200" height="200" style="margin:0 auto;background:#fff;padding:6px;border-radius:8px">
+        <p class="text-label-sm">On a laptop, scan this code with your phone.<br>UPI ID: <span class="font-code">${UPI.id}</span>
+          <button type="button" class="primary hover:underline ml-1" data-copy>Copy</button></p>
+        <a class="btn btn-ghost justify-center" data-dl>I've paid, download notes</a>
+        <button type="button" class="text-label-sm muted hover:underline" data-close>Cancel</button>
+      </div>`;
+    box.querySelector('h2').textContent = title;
+    box.querySelector('[data-upi]').href = upiLink(title);
+    box.querySelector('[data-dl]').href = a.href;
+    box.querySelector('[data-dl]').setAttribute('download', '');
+    box.querySelector('[data-dl]').addEventListener('click', () => setTimeout(() => box.remove(), 300));
+    box.querySelector('[data-close]').addEventListener('click', () => box.remove());
+    box.querySelector('[data-copy]').addEventListener('click', (ev) => {
+      navigator.clipboard?.writeText(UPI.id).then(() => { ev.target.textContent = 'Copied'; }).catch(() => {});
+    });
+    box.addEventListener('click', (ev) => { if (ev.target === box) box.remove(); });
+    document.body.appendChild(box);
+    box.querySelector('[data-upi]').focus();
+  });
 })();

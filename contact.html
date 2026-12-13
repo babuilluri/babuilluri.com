@@ -78,9 +78,10 @@
       <label class="md:col-span-2 flex flex-col gap-gutter-xs"><span class="text-label-sm">Topic</span>
         <select id="c-topic" class="field"><option>Student project / internship</option><option>Research collaboration</option><option>Course material</option><option>Invited talk / workshop</option><option>Other</option></select></label>
       <label class="md:col-span-2 flex flex-col gap-gutter-xs"><span class="text-label-sm">Message</span><textarea id="c-msg" rows="5" required class="field"></textarea></label>
+      <input type="text" id="c-honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px" name="_honey">
       <div class="md:col-span-2 flex flex-wrap items-center gap-gutter-md">
-        <button type="submit" class="btn btn-primary"><span class="material-symbols-outlined" aria-hidden="true">send</span>Open in my email app</button>
-        <span id="c-status" class="text-label-sm muted">The message opens in your own email app; nothing is stored on this site.</span>
+        <button id="c-send" type="submit" class="btn btn-primary"><span class="material-symbols-outlined" aria-hidden="true">send</span><span>Send message</span></button>
+        <span id="c-status" class="text-label-sm muted" aria-live="polite">Your message goes straight to Dr. Illuri's inbox.</span>
       </div>
     </form>
   </section>
@@ -90,18 +91,51 @@
 <script src="assets/site.js"></script>
 <script>
 (function () {
-  // Set your public contact email here.
-  const CONTACT_EMAIL = '';
+  // Addresses shown on the page. Form messages go to the first; the rest get a copy.
+  const EMAILS = ['ibuilluri@gmail.com', 'i.babu@vardhaman.org'];
+  const CONTACT_EMAIL = EMAILS[0];
   const $ = (id) => document.getElementById(id);
-  $('email-line').innerHTML = CONTACT_EMAIL
-    ? `<a class="primary hover:underline" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`
-    : '<span class="muted">[Add your public email in contact.html]</span>';
-  $('contact-form').addEventListener('submit', (e) => {
+  const status = (msg, cls) => { $('c-status').textContent = msg; $('c-status').className = 'text-label-sm ' + cls; };
+
+  const line = $('email-line');
+  line.className = 'flex flex-col';
+  EMAILS.forEach((addr) => {
+    const a = document.createElement('a');
+    a.className = 'primary hover:underline'; a.href = 'mailto:' + addr; a.textContent = addr;
+    line.appendChild(a);
+  });
+
+  // Messages are delivered by FormSubmit (formsubmit.co), a free form-to-email service.
+  $('contact-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!CONTACT_EMAIL) { $('c-status').textContent = 'The site owner has not set a contact email yet.'; $('c-status').className = 'text-label-sm warn'; return; }
-    const subject = `[${$('c-topic').value}] from ${$('c-name').value}`;
-    const body = `${$('c-msg').value}\n\n— ${$('c-name').value} <${$('c-email').value}>`;
-    location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    if ($('c-honey').value) return; // spam bots fill the hidden field
+    if (!CONTACT_EMAIL) { status('The contact form is not switched on yet. Please try again later.', 'warn'); return; }
+    const btn = $('c-send'); btn.disabled = true; btn.style.opacity = '.6';
+    status('Sending…', 'muted');
+    try {
+      const r = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(CONTACT_EMAIL), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          _subject: `Website: ${$('c-topic').value} — ${$('c-name').value}`,
+          _template: 'table',
+          _replyto: $('c-email').value,
+          _cc: EMAILS.slice(1).join(','),
+          Name: $('c-name').value,
+          Email: $('c-email').value,
+          Topic: $('c-topic').value,
+          Message: $('c-msg').value,
+        }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || String(j.success) === 'false') throw new Error(j.message || 'failed');
+      $('contact-form').reset();
+      status('Thank you, your message has been sent. You will get a reply by email.', 'ok');
+    } catch (err) {
+      status('Sorry, the message could not be sent. Please try again in a few minutes.', 'bad');
+    } finally {
+      btn.disabled = false; btn.style.opacity = '';
+    }
   });
 })();
 </script>

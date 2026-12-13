@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Research Publications &amp; Patents — Dr. Babu Illuri</title>
+  <meta name="claude:search" content="Searchable, filterable list of research publications, patents and lecture notes, with a form to add entries saved in the browser. Card layout with category chips. Academic bibliography page.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script src="assets/tw-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="pubs" class="font-body antialiased">
+<div id="site-header"></div>
+
+<main class="max-w-7xl mx-auto w-full px-gutter-md lg:px-gutter-lg py-gutter-xl lg:py-section flex flex-col gap-gutter-xl">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md">
+    <div class="flex flex-col gap-gutter-xs">
+      <span class="eyebrow">Scholarly output // editable records</span>
+      <h1 class="font-headline text-headline-lg-mobile lg:text-headline-lg">Research Publications &amp; Patents</h1>
+      <p class="text-body-md muted max-w-prose">Searchable list of academic outputs. Entries marked <span class="tag">placeholder</span> are slots to replace with verified DOIs, patent numbers and PDF links.</p>
+    </div>
+    <label class="relative flex items-center w-full md:w-80">
+      <span class="material-symbols-outlined absolute left-3 muted text-title-md" aria-hidden="true">search</span>
+      <input id="pub-search" type="search" placeholder="Search title, year, or keyword..." aria-label="Search publications" class="field pl-10">
+    </label>
+  </div>
+
+  <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+    <div id="pub-filters" class="flex flex-wrap gap-gutter-xs"></div>
+    <div class="flex gap-gutter-sm">
+      <button id="export-pubs" type="button" class="btn btn-ghost" style="font-size:12.5px;padding:6px 12px"><span class="material-symbols-outlined" aria-hidden="true">content_copy</span>Copy as JSON</button>
+      <button id="toggle-add-pub" type="button" class="btn btn-green" style="font-size:12.5px;padding:6px 12px"><span class="material-symbols-outlined" aria-hidden="true">add</span>Add Publication / Patent</button>
+    </div>
+  </div>
+
+  <form id="add-pub-form" hidden class="panel p-gutter-lg grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+    <label class="flex flex-col gap-gutter-xs"><span class="text-label-sm">Category</span><select id="new-pub-cat" class="field"></select></label>
+    <label class="flex flex-col gap-gutter-xs"><span class="text-label-sm">Year</span><input id="new-pub-year" type="text" required placeholder="e.g., 2026" class="field font-mono"></label>
+    <label class="md:col-span-2 flex flex-col gap-gutter-xs"><span class="text-label-sm">Title</span><input id="new-pub-title" type="text" required placeholder="Publication or patent title" class="field"></label>
+    <label class="flex flex-col gap-gutter-xs"><span class="text-label-sm">Authors</span><input id="new-pub-authors" type="text" required value="Babu Illuri" class="field"></label>
+    <label class="flex flex-col gap-gutter-xs"><span class="text-label-sm">Journal / Conference / Patent Office</span><input id="new-pub-venue" type="text" required placeholder="e.g., IEEE Transactions on VLSI Systems" class="field"></label>
+    <label class="flex flex-col gap-gutter-xs"><span class="text-label-sm">DOI / Patent No.</span><input id="new-pub-doi" type="text" placeholder="10.1109/..." class="field font-mono"></label>
+    <label class="flex flex-col gap-gutter-xs"><span class="text-label-sm">PDF Link (optional)</span><input id="new-pub-pdf" type="url" placeholder="https://..." class="field font-mono"></label>
+    <label class="md:col-span-2 flex flex-col gap-gutter-xs"><span class="text-label-sm">Abstract</span><textarea id="new-pub-abstract" rows="2" placeholder="Brief summary..." class="field"></textarea></label>
+    <div class="md:col-span-2 flex items-center gap-gutter-sm">
+      <button type="submit" class="btn btn-primary">Save Entry</button>
+      <button id="cancel-add-pub" type="button" class="btn btn-ghost">Cancel</button>
+      <span class="text-label-sm muted">Saved in this browser only. Use Copy as JSON, then add entries to the RECORDS list in this page to publish them.</span>
+    </div>
+  </form>
+
+  <textarea id="export-box" hidden readonly rows="6" class="field font-mono" aria-label="Locally added entries as JSON"></textarea>
+  <p id="pub-count" class="text-label-sm muted -mb-gutter-md"></p>
+  <div id="pub-list" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg"></div>
+</main>
+
+<div id="site-footer"></div>
+<script src="assets/site.js"></script>
+<script>
+(function () {
+  const CATEGORIES = ['All', 'International Journal Publications', 'Conference Publications', 'Patents', 'Book Chapters', 'Research Articles', 'Lecture Notes', 'Ongoing Research', 'Research Proposals'];
+  // Edit this list to publish entries. placeholder: true marks a slot that still needs verified details.
+  const RECORDS = [
+    { cat: 'Ongoing Research', year: '2026', title: 'Recovering Accuracy in SVD-Compressed 16-bit Fixed-Point CNN Accelerators for Memory-Constrained PYNQ-Z2 Edge Devices: Low-Rank Fine-Tuning, Bit-Exact Verification and Multi-Metric Radar Analysis',
+      authors: 'Babu Illuri et al.', venue: 'Manuscript in preparation', doi: 'Not yet assigned',
+      abstract: 'Post-training truncated SVD collapses MNIST accuracy to 14.51%, 42.25% and 81.62% at ranks 2, 6 and 10. Retraining the SVD factors under the hardware\'s 16-bit formats recovers 81.73%, 98.62% and 99.14% with no change in hardware cost or latency. A loop-order-preserving golden model allows zero-tolerance verification.', link: 'fpga-projects.html#cnn-svd' },
+    { cat: 'Lecture Notes', year: '2026', title: 'Verilog HDL: Lecture Notes (Units I–V, 25 Lectures)',
+      authors: 'Babu Illuri', venue: 'Course material, Vardhaman College of Engineering', doi: '—',
+      abstract: 'From HDL fundamentals and lexical conventions through gate-level, dataflow and behavioral modeling to compiler directives and user-defined primitives.', link: 'assets/downloads/Verilog_HDL_Lecture_Notes.pdf' },
+    { cat: 'Lecture Notes', year: '2026', title: 'FPGA and PYNQ-Z2 System Design with Vivado: Lecture Notes (Units I–V, 25 Lectures)',
+      authors: 'Babu Illuri', venue: 'Course material, Vardhaman College of Engineering', doi: '—',
+      abstract: 'FPGA architecture, the Zynq-7000 SoC, the PYNQ framework, Vivado flow, overlays, AXI, MMIO, DMA, hardware/software co-design and HLS.', link: 'assets/downloads/FPGA_PYNQ_Vivado_Lecture_Notes.pdf' },
+    { cat: 'International Journal Publications', placeholder: true, year: '[Year]', title: '[Journal paper title]', authors: 'Babu Illuri, [co-authors]', venue: '[Journal name, volume, pages]', doi: '[DOI]', abstract: 'Replace with a verified journal publication.' },
+    { cat: 'Conference Publications', placeholder: true, year: '[Year]', title: '[Conference paper title]', authors: 'Babu Illuri, [co-authors]', venue: '[Conference proceedings]', doi: '[DOI]', abstract: 'Replace with a verified conference publication.' },
+    { cat: 'Patents', placeholder: true, year: '[Filing year]', title: '[Patent title]', authors: 'Babu Illuri et al.', venue: '[Patent office / application no.]', doi: '[Patent no.]', abstract: 'Replace with a verified patent record.' },
+    { cat: 'Book Chapters', placeholder: true, year: '[Year]', title: '[Book chapter title]', authors: 'Babu Illuri', venue: '[Publisher / book title]', doi: '[ISBN / DOI]', abstract: 'Replace with a verified book chapter.' },
+    { cat: 'Research Proposals', placeholder: true, year: '[Year]', title: '[Research proposal title]', authors: 'Babu Illuri (PI)', venue: '[Funding agency]', doi: '[Proposal ID]', abstract: 'Replace with a verified funded or submitted proposal.' },
+  ];
+  const KEY = 'illuri-custom-pubs';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const safeUrl = (u) => /^(https?:\/\/|[\w\-./#]+$)/i.test(u || '') && !/^\s*javascript:/i.test(u) ? u : '';
+  let custom = [];
+  try { custom = JSON.parse(localStorage.getItem(KEY) || '[]'); if (!Array.isArray(custom)) custom = []; } catch (e) {}
+  let activeCat = 'All';
+  const $ = (id) => document.getElementById(id);
+
+  $('new-pub-cat').innerHTML = CATEGORIES.slice(1).map((c) => `<option>${c}</option>`).join('');
+
+  function renderFilters() {
+    $('pub-filters').innerHTML = CATEGORIES.map((c) => `<button type="button" class="chip${c === activeCat ? ' active' : ''}" data-c="${c}">${c}</button>`).join('');
+  }
+  $('pub-filters').addEventListener('click', (e) => { const b = e.target.closest('[data-c]'); if (b) { activeCat = b.dataset.c; renderFilters(); renderList(); } });
+
+  function renderList() {
+    const q = $('pub-search').value.trim().toLowerCase();
+    const all = [...custom.map((r, i) => ({ ...r, customIdx: i })), ...RECORDS];
+    const list = all.filter((r) => (activeCat === 'All' || r.cat === activeCat) &&
+      (!q || [r.title, r.venue, r.abstract, r.year, r.authors].join(' ').toLowerCase().includes(q)));
+    $('pub-count').textContent = `${list.length} ${list.length === 1 ? 'entry' : 'entries'}`;
+    $('pub-list').innerHTML = list.map((r) => {
+      const link = safeUrl(r.link || r.pdf);
+      return `<article class="card p-gutter-lg flex flex-col justify-between gap-gutter-md"${r.placeholder ? ' style="border-style:dashed"' : ''}>
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm"><span class="font-mono text-label-sm accent">${esc(r.cat)}</span>
+            <span class="flex items-center gap-gutter-xs">${r.placeholder ? '<span class="tag">placeholder</span>' : ''}${r.customIdx !== undefined ? '<span class="tag">added locally</span>' : ''}<span class="font-mono text-label-sm">${esc(r.year)}</span></span></div>
+          <h2 class="font-headline text-title-lg${r.placeholder ? ' muted' : ''}">${esc(r.title)}</h2>
+          <p class="text-label-sm muted">${esc(r.authors)} — <em>${esc(r.venue)}</em></p>
+          <p class="text-body-md muted mt-gutter-xs">${esc(r.abstract)}</p>
+        </div>
+        <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t line font-mono text-label-sm">
+          <span>DOI: ${esc(r.doi || '—')}</span>
+          <span class="flex items-center gap-gutter-md">
+            ${link ? `<a href="${esc(link)}" class="primary hover:underline">Open →</a>` : ''}
+            ${r.customIdx !== undefined ? `<button type="button" class="bad hover:underline" data-del="${r.customIdx}">Remove</button>` : ''}
+          </span>
+        </div>
+      </article>`;
+    }).join('') || '<p class="muted">No entries match.</p>';
+  }
+  $('pub-list').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-del]');
+    if (!b) return;
+    if (b.dataset.armed) { custom.splice(+b.dataset.del, 1); save(); renderList(); return; }
+    b.dataset.armed = '1'; b.textContent = 'Click again to remove';
+    setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = 'Remove'; } }, 4000);
+  });
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(custom)); } catch (e) {} }
+
+  const form = $('add-pub-form');
+  $('toggle-add-pub').addEventListener('click', () => form.toggleAttribute('hidden'));
+  $('cancel-add-pub').addEventListener('click', () => form.setAttribute('hidden', ''));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    custom.unshift({
+      cat: $('new-pub-cat').value, title: $('new-pub-title').value.trim(), authors: $('new-pub-authors').value.trim(),
+      year: $('new-pub-year').value.trim(), venue: $('new-pub-venue').value.trim(),
+      doi: $('new-pub-doi').value.trim() || '[Pending]', pdf: $('new-pub-pdf').value.trim(),
+      abstract: $('new-pub-abstract').value.trim() || 'Added by author.',
+    });
+    save(); form.reset(); $('new-pub-authors').value = 'Babu Illuri'; form.setAttribute('hidden', ''); renderList();
+  });
+  $('export-pubs').addEventListener('click', async () => {
+    const json = JSON.stringify(custom, null, 2);
+    const label = $('export-pubs').lastChild;
+    try { await navigator.clipboard.writeText(json); label.textContent = 'Copied'; }
+    catch (e) { $('export-box').value = json; $('export-box').hidden = false; $('export-box').select(); label.textContent = 'Select and copy below'; }
+    setTimeout(() => { label.textContent = 'Copy as JSON'; }, 2500);
+  });
+  $('pub-search').addEventListener('input', renderList);
+  renderFilters(); renderList();
+})();
+</script>
+</body>
+</html>

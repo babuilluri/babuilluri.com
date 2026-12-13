@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FPGA Projects — Dr. Babu Illuri</title>
+  <meta name="claude:search" content="Project write-ups for an SVD-compressed 16-bit CNN accelerator and a PYNQ-Z2 board-to-board packet link. Includes architecture figures, comparison tables, code snippets and verification logs. Portfolio of FPGA projects.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script src="assets/tw-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="fpga" class="font-body antialiased">
+<div id="site-header"></div>
+
+<main class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-xl lg:py-section flex flex-col gap-section">
+  <header class="flex flex-col gap-gutter-sm max-w-3xl">
+    <span class="eyebrow">FPGA projects // Zynq-7000 · PYNQ-Z2</span>
+    <h1 class="font-headline text-headline-lg-mobile lg:text-headline-lg">FPGA Projects</h1>
+    <p class="text-body-lg muted">Complete, reproducible designs: RTL or HLS source, self-checking testbenches, Vivado build scripts,
+      a Python driver for the board, and a written guide.</p>
+    <nav class="flex flex-wrap gap-gutter-xs mt-gutter-sm" aria-label="Projects on this page">
+      <a class="chip" href="#cnn-svd">CNN-SVD accelerator</a>
+      <a class="chip" href="#board-link">Board-to-board link</a>
+      <a class="chip" href="#coursework">Course lab projects</a>
+    </nav>
+  </header>
+
+  <!-- CNN SVD -->
+  <section id="cnn-svd" class="scroll-mt-20 flex flex-col gap-gutter-lg">
+    <div class="flex flex-col gap-gutter-xs">
+      <span class="eyebrow">Project 01 · Edge AI</span>
+      <h2 class="font-headline text-headline-md">SVD-compressed 16-bit CNN accelerator for the PYNQ-Z2</h2>
+      <div class="flex flex-wrap gap-gutter-xs"><span class="tag">Vitis HLS C++</span><span class="tag">AXI4 master + AXI4-Lite</span><span class="tag">ap_fixed&lt;16&gt;</span><span class="tag">Python / NumPy</span><span class="tag">PYNQ host</span></div>
+    </div>
+    <div class="grid lg:grid-cols-5 gap-gutter-xl">
+      <div class="lg:col-span-3 flex flex-col gap-gutter-md text-body-md">
+        <p class="panel p-gutter-md text-label-lg">The base accelerator reproduces the 16-bit SVD design of Yanamala and Pullakandam,
+          <em>Int. J. Circuit Theory and Applications</em>, 2024 (doi:10.1002/cta.3957). This project's contributions are the low-rank fine-tuning,
+          the bit-exact golden model and the multi-metric analysis.</p>
+        <p>A LeNet-style CNN for MNIST runs entirely in programmable logic as one HLS IP. Convolution layer 1 uses 8 PEs with output channels
+          cyclically partitioned into 8 BRAM banks. Convolution layer 2 uses 32 PEs and burst-loads a 32×32 weight slice from DDR3 for each of the
+          25 kernel positions. The FC layers use 4 PEs and the output layer 1 PE.</p>
+        <p class="muted">The two convolution layers carry 96.6% of the operations, while FC1 alone holds 65,536 of the 100,768 weights. Truncated SVD
+          shrinks FC1 and FC2, but post-training truncation destroys accuracy. The project retrains the SVD factors under the exact hardware
+          formats, so rank 6 reaches 98.62% accuracy with 3.1× less weight memory and about 30% lower latency than the dense fixed-point mode.</p>
+        <div class="grid sm:grid-cols-3 gap-gutter-sm">
+          <div class="panel p-gutter-md"><div class="stat" style="font-size:24px">0.12%</div><p class="text-label-sm muted">gap between the cycle model and the published Mode-2 latency</p></div>
+          <div class="panel p-gutter-md"><div class="stat" style="font-size:24px">12-bit</div><p class="text-label-sm muted">words still give 98.80%; 8-bit uniform formats fall to 8.75%</p></div>
+          <div class="panel p-gutter-md"><div class="stat" style="font-size:24px">0 tol.</div><p class="text-label-sm muted">bit-exact match between Python golden model and HLS</p></div>
+        </div>
+        <h3 class="font-headline text-title-md mt-gutter-sm">Repository layout</h3>
+        <div class="code">cnn_svd_fpga/
+├── sw/          train.py, svd_tools.py, svd_finetune.py, fxp.py (bit-exact model),
+│                accel_model.py, perf_model.py, evaluate_modes.py, export_hls_data.py
+├── hls/         cnn_accel.cpp (accelerator), cnn_tb.cpp (testbench), data/mnist_mode1..5
+├── pynq/        cnn_pynq_host.py (loads overlay, runs all 5 modes on the board)
+├── results/     logs, CSVs, figures, paper build
+└── IMPLEMENTATION_GUIDE.md, PAPER_DRAFT.md</div>
+      </div>
+      <div class="lg:col-span-2 flex flex-col gap-gutter-md">
+        <figure class="fig"><img src="assets/img/cnn_fig_tradeoff.png" alt="Accuracy against weight memory trade-off across modes" loading="lazy"><figcaption>Accuracy against weight memory: the fine-tuned low-rank modes sit on the Pareto front.</figcaption></figure>
+        <figure class="fig"><img src="assets/img/cnn_fig_performance.png" alt="Latency and throughput of the five modes" loading="lazy"><figcaption>Latency and GOP/s of the five modes (analytical model).</figcaption></figure>
+      </div>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+      <figure class="fig"><img src="assets/img/cnn_fig_param_reduction.png" alt="FC parameter reduction by rank" loading="lazy"><figcaption>FC parameter reduction by rank.</figcaption></figure>
+      <figure class="fig"><img src="assets/img/cnn_fig_ablation.png" alt="Word-length, rounding and overflow ablation" loading="lazy"><figcaption>Word-length / rounding / overflow ablation.</figcaption></figure>
+      <figure class="fig"><img src="assets/img/cnn_fig_confusion_mode2.png" alt="Confusion matrix for mode 2" loading="lazy"><figcaption>Confusion matrix, Mode 2 (fixed16).</figcaption></figure>
+      <figure class="fig"><img src="assets/img/cnn_fig_rank_sweep.png" alt="Accuracy against rank" loading="lazy"><figcaption>Post-training accuracy against rank.</figcaption></figure>
+    </div>
+    <a href="demos.html#svd" class="btn btn-ghost w-fit"><span class="material-symbols-outlined" aria-hidden="true">tune</span>Explore the rank trade-off interactively</a>
+  </section>
+
+  <!-- Board link -->
+  <section id="board-link" class="scroll-mt-20 flex flex-col gap-gutter-lg border-t line pt-section">
+    <div class="flex flex-col gap-gutter-xs">
+      <span class="eyebrow">Project 02 · Interconnect</span>
+      <h2 class="font-headline text-headline-md">PYNQ-Z2 board-to-board reliable link</h2>
+      <div class="flex flex-wrap gap-gutter-xs"><span class="tag">Verilog RTL</span><span class="tag">UART 115200 8-N-1</span><span class="tag">Stop-and-wait ARQ</span><span class="tag">AXI4-Lite</span><span class="tag">Python driver</span></div>
+    </div>
+    <div class="grid lg:grid-cols-2 gap-gutter-xl">
+      <div class="flex flex-col gap-gutter-md text-body-md">
+        <p>The PYNQ-Z2 has no PCIe block or transceivers, so this project builds the same idea, a reliable packet link between two devices,
+          over three jumper wires on the PMOD JA header. It borrows PCIe's ideas at a teaching scale: TLP-like packets with a checksum,
+          sequence numbers, ACK and replay, flow control and memory-mapped registers.</p>
+        <div class="card overflow-x-auto">
+          <table class="tbl">
+            <thead><tr><th>Feature</th><th>PCIe (concept)</th><th>This project</th></tr></thead>
+            <tbody>
+              <tr><td>Physical layer</td><td class="muted">Serial differential lanes</td><td>UART line, 3.3 V, 115200 baud</td></tr>
+              <tr><td>Packet</td><td class="muted">Header + payload + LCRC</td><td>SOF + TYPE + SEQ + LEN + DATA + CHK</td></tr>
+              <tr><td>Reliability</td><td class="muted">ACK/NAK + replay</td><td>ACK + sequence number + retransmit</td></tr>
+              <tr><td>Flow control</td><td class="muted">Credits</td><td>No ACK while the buffer is full</td></tr>
+              <tr><td>Host access</td><td class="muted">Memory-mapped BARs</td><td>AXI4-Lite registers at 0x43C0_0000</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 class="font-headline text-title-md">Two ways to run it</h3>
+        <div class="grid sm:grid-cols-2 gap-gutter-sm">
+          <div class="panel p-gutter-md"><h4 class="font-headline text-title-md">Flow 1 · Standalone</h4><p class="text-body-md muted">Buttons send packets, RGB LEDs show ACK / failure. No Linux needed. 363 LUT, 453 FF, WNS +2.485 ns at 125 MHz.</p></div>
+          <div class="panel p-gutter-md"><h4 class="font-headline text-title-md">Flow 2 · PYNQ overlay</h4><p class="text-body-md muted">Send any data from Jupyter with <code class="font-mono">BoardLink().send()</code>; ping, echo and chat demos included.</p></div>
+        </div>
+        <div class="code">from board_link import BoardLink
+L = BoardLink()                 # loads board_link.bit
+L.send(b"Hello PYNQ-Z2!")       # up to 16 bytes; returns attempts
+L.send_long(b"longer messages are split into 16-byte packets")
+print(L.recv(timeout=2))        # on the other board</div>
+      </div>
+      <div class="grid grid-cols-2 gap-gutter-md content-start">
+        <figure class="fig col-span-2"><img src="assets/img/fig02_architecture.png" alt="Board link architecture" loading="lazy"><figcaption>Fig. 2 Architecture.</figcaption></figure>
+        <figure class="fig"><img src="assets/img/fig01_wiring.png" alt="Wiring between two PYNQ-Z2 boards" loading="lazy"><figcaption>Fig. 1 Wiring.</figcaption></figure>
+        <figure class="fig"><img src="assets/img/fig03_packet_format.png" alt="Packet and UART frame format" loading="lazy"><figcaption>Fig. 3 Packet and UART frame.</figcaption></figure>
+        <figure class="fig"><img src="assets/img/fig04_arq_sequence.png" alt="ARQ communication sequence" loading="lazy"><figcaption>Fig. 4 ARQ sequence.</figcaption></figure>
+        <figure class="fig"><img src="assets/img/fig07_register_map.png" alt="AXI4-Lite register map" loading="lazy"><figcaption>Fig. 7 Register map.</figcaption></figure>
+        <figure class="fig"><img src="assets/img/fig05_fpga_flow.png" alt="PYNQ execution flow" loading="lazy"><figcaption>Fig. 5 PYNQ execution flow.</figcaption></figure>
+        <figure class="fig"><img src="assets/img/fig08_results.png" alt="Verification results" loading="lazy"><figcaption>Fig. 8 Verification results.</figcaption></figure>
+      </div>
+    </div>
+    <div class="card p-gutter-lg">
+      <h3 class="font-headline text-title-md mb-gutter-sm">Verification: six self-checking tests, 3% baud mismatch between boards</h3>
+      <div class="code">T1: A -> B  b'Hello PYNQ-Z2!'           [PASS] ACK on first attempt, B received it
+T2: B -> A  16 bytes                    [PASS]
+T3: full duplex                         [PASS] B got b'from-A', A got b'from-B!!'
+T4: noise on the A->B wire              [PASS] 1 RX error at B, A recovered with tries=2
+T5: B buffer full -> no ACK             [PASS] A reports FAIL after 4 tries, B data kept
+T6: B reads, A sends again              [PASS]
+==== ALL TESTS PASSED ====</div>
+    </div>
+    <a href="demos.html#packet" class="btn btn-ghost w-fit"><span class="material-symbols-outlined" aria-hidden="true">sync_alt</span>Build a packet and run the ARQ in your browser</a>
+  </section>
+
+  <!-- Coursework -->
+  <section id="coursework" class="scroll-mt-20 flex flex-col gap-gutter-lg border-t line pt-section">
+    <div class="flex flex-col gap-gutter-xs">
+      <span class="eyebrow">Course lab projects</span>
+      <h2 class="font-headline text-headline-md">Worked designs from the FPGA &amp; PYNQ course</h2>
+    </div>
+    <div class="grid md:grid-cols-3 gap-gutter-md">
+      <div class="card p-gutter-lg"><h3 class="font-headline text-title-md">FIR filter co-design</h3><p class="muted text-body-md mt-gutter-xs">Partition a FIR filter between ARM and PL, accelerate it with HLS and measure the speed-up from Python (Lecture 22).</p></div>
+      <div class="card p-gutter-lg"><h3 class="font-headline text-title-md">Custom overlay, Vivado → Python</h3><p class="muted text-body-md mt-gutter-xs">Package an RTL block as AXI IP, build the block design, and drive it with MMIO from Jupyter (Lectures 12 and 17).</p></div>
+      <div class="card p-gutter-lg"><h3 class="font-headline text-title-md">AXI DMA streaming</h3><p class="muted text-body-md mt-gutter-xs">Move buffers with contiguous memory allocation and AXI DMA, and handle cache coherency (Lectures 18 and 19).</p></div>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+<script src="assets/site.js"></script>
+</body>
+</html>

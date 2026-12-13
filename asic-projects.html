@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASIC Projects — Dr. Babu Illuri</title>
+  <meta name="claude:search" content="ASIC design page showing an RTL-to-GDSII Cadence flow for an AXI4-Lite peripheral on a 45 nm kit. Lists flow steps, scripts and planned work, with a flow diagram. Chip design portfolio.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script src="assets/tw-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="asic" class="font-body antialiased">
+<div id="site-header"></div>
+
+<main class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-xl lg:py-section flex flex-col gap-section">
+  <header class="flex flex-col gap-gutter-sm max-w-3xl">
+    <span class="eyebrow">ASIC projects // RTL → GDSII</span>
+    <h1 class="font-headline text-headline-lg-mobile lg:text-headline-lg">ASIC Projects</h1>
+    <p class="text-body-lg muted">The same Verilog that runs on the PYNQ-Z2 goes through a full Cadence flow on the GPDK045 (gsclib045)
+      45 nm university kit at 100 MHz. Students see one design become both an FPGA bitstream and a silicon layout.</p>
+  </header>
+
+  <section class="grid lg:grid-cols-2 gap-gutter-xl items-start">
+    <div class="flex flex-col gap-gutter-md">
+      <span class="eyebrow">Project 01</span>
+      <h2 class="font-headline text-headline-md">AXI4-Lite board-link peripheral in 45 nm</h2>
+      <p class="text-body-md">The ASIC top is <code class="font-mono">axi_board_link</code>, the same AXI4-Lite peripheral used in the PYNQ overlay,
+        so the block could sit in an SoC next to a CPU. It contains the UART transmitter and receiver, the packet framer and parser,
+        and the reliable-link core with ACK, retransmit, duplicate filtering and flow control.</p>
+      <div class="code">RTL ──► Xcelium (RTL sim) ──► Genus (synthesis) ──► Conformal (LEC) ──► Innovus (P&amp;R) ──► GDSII
+                                  │                                       │
+                                  └──► netlist + SDF ──► Xcelium gate-level sim with SDF</div>
+      <p class="text-label-sm muted">Cell names (BUFX2, CLKBUFX*, FILL*), layers (Metal8, Metal9) and the CoreSite follow gsclib045. Swap them for a 90 nm or 180 nm kit if needed.</p>
+    </div>
+    <figure class="fig"><img src="assets/img/fig06_asic_flow.png" alt="Cadence ASIC flow for the board link peripheral" loading="lazy"><figcaption>Fig. 6 The Cadence ASIC flow. Click to enlarge.</figcaption></figure>
+  </section>
+
+  <section>
+    <h2 class="font-headline text-headline-md mb-gutter-lg">Flow steps and scripts</h2>
+    <div class="card overflow-x-auto">
+      <table class="tbl">
+        <thead><tr><th>Step</th><th>Tool</th><th>Script</th><th>Main outputs</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>PDK set-up</td><td class="font-mono">asic/setup_pdk.sh</td><td class="muted">Environment and library paths</td></tr>
+          <tr><td>1</td><td>Xcelium</td><td class="font-mono">asic/sim/run_xcelium.sh rtl</td><td class="muted">PASS/FAIL log, waves.shm</td></tr>
+          <tr><td>2</td><td>Genus</td><td class="font-mono">asic/synth/genus_synth.tcl</td><td class="muted">Netlist, SDC, SDF, area / timing / power reports</td></tr>
+          <tr><td>3</td><td>Conformal LEC</td><td class="font-mono">asic/lec/rtl2gate.do</td><td class="muted">lec.log: EQUIVALENT</td></tr>
+          <tr><td>4</td><td>Innovus</td><td class="font-mono">asic/pnr/innovus_pnr.tcl + mmmc.tcl</td><td class="muted">GDS, SPEF, post-route netlist, DRC and timing reports</td></tr>
+          <tr><td>5</td><td>Xcelium</td><td class="font-mono">asic/sim/run_xcelium.sh gate</td><td class="muted">PASS/FAIL with SDF back-annotated timing</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="grid md:grid-cols-2 gap-gutter-lg">
+    <div class="panel p-gutter-lg">
+      <h2 class="font-headline text-title-lg mb-gutter-sm">Inside the Innovus script</h2>
+      <ol class="text-body-md muted list-decimal pl-5 space-y-1">
+        <li>init_design and floorPlan at 60% utilisation</li>
+        <li>Pin placement, power rings and stripes, sroute</li>
+        <li>placeDesign</li>
+        <li>ccopt_design (clock-tree synthesis)</li>
+        <li>routeDesign, then post-route optDesign for setup and hold</li>
+        <li>Filler cells; verify_drc, verifyConnectivity, antenna checks</li>
+        <li>Write SPEF, SDF, netlist and GDSII</li>
+      </ol>
+    </div>
+    <div class="panel p-gutter-lg">
+      <h2 class="font-headline text-title-lg mb-gutter-sm">Run it in a teaching lab</h2>
+      <div class="code">cd pynq_z2_board_link/asic
+vi setup_pdk.sh        # set PDK_ROOT for your lab
+chmod +x *.sh sim/*.sh
+./run_asic_flow.sh     # or: sim | synth | lec | pnr | gate</div>
+      <p class="text-label-sm muted mt-gutter-sm">Runs on the Linux machine that has the Cadence tools installed.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="font-headline text-headline-md mb-gutter-lg">Planned ASIC work</h2>
+    <div class="grid md:grid-cols-3 gap-gutter-md">
+      <div class="card p-gutter-lg"><span class="tag">Next</span><h3 class="font-headline text-title-md mt-gutter-sm">FC-layer MAC array</h3><p class="muted text-body-md mt-gutter-xs">Take the 16-bit low-rank FC engine of the CNN accelerator to layout and compare area and power per rank.</p></div>
+      <div class="card p-gutter-lg"><span class="tag">Next</span><h3 class="font-headline text-title-md mt-gutter-sm">Word-length vs area</h3><p class="muted text-body-md mt-gutter-xs">Use the 12-bit result from the ablation study to size multipliers and measure the silicon saving.</p></div>
+      <div class="card p-gutter-lg"><span class="tag">Next</span><h3 class="font-headline text-title-md mt-gutter-sm">Course labs on ASIC flow</h3><p class="muted text-body-md mt-gutter-xs">Turn the scripts into a guided lab sequence that follows the Verilog HDL course.</p></div>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+<script src="assets/site.js"></script>
+</body>
+</html>

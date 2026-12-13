@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CV &amp; Contact — Dr. Babu Illuri</title>
+  <meta name="claude:search" content="CV summary and contact page for an associate professor in FPGA and ASIC design, with profile, teaching, recent work, skills and a contact form. Academic CV page.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script src="assets/tw-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="contact" class="font-body antialiased">
+<div id="site-header"></div>
+
+<main class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-xl lg:py-section flex flex-col gap-section">
+  <!-- CV -->
+  <section id="cv" class="scroll-mt-20 grid lg:grid-cols-3 gap-gutter-xl">
+    <div class="flex flex-col gap-gutter-md">
+      <span class="eyebrow">Curriculum vitae</span>
+      <h1 class="font-headline text-headline-lg-mobile lg:text-headline-lg">Dr. Babu Illuri</h1>
+      <p class="text-body-lg muted">Associate Professor<br>Vardhaman College of Engineering, Hyderabad, India</p>
+      <a id="cv-link" href="assets/downloads/Babu_Illuri_CV.pdf" class="btn btn-primary w-fit"><span class="material-symbols-outlined" aria-hidden="true">download</span>Download full CV (PDF)</a>    </div>
+    <div class="lg:col-span-2 flex flex-col gap-gutter-lg">
+      <div class="card p-gutter-lg">
+        <h2 class="font-headline text-title-lg mb-gutter-sm">Profile</h2>
+        <p class="text-body-md">Associate Professor working on FPGA and ASIC design of intelligent hardware: CNN accelerators for memory-limited edge FPGAs,
+          low-rank and fixed-point model compression, bit-exact hardware/software co-verification, and AXI-based on-chip communication.
+          Author of complete course material in Verilog HDL and in FPGA &amp; PYNQ-Z2 system design.</p>
+      </div>
+      <div class="grid md:grid-cols-2 gap-gutter-lg">
+        <div class="card p-gutter-lg">
+          <h2 class="font-headline text-title-lg mb-gutter-sm">Teaching</h2>
+          <ul class="text-body-md muted list-disc pl-5 space-y-1">
+            <li>Verilog HDL (25 lectures, 5 units)</li>
+            <li>FPGA &amp; PYNQ-Z2 System Design with Vivado (25 lectures, 5 units)</li>
+            <li>FPGA and ASIC project supervision</li>
+          </ul>
+        </div>
+        <div class="card p-gutter-lg">
+          <h2 class="font-headline text-title-lg mb-gutter-sm">Recent work</h2>
+          <ul class="text-body-md muted list-disc pl-5 space-y-1">
+            <li>SVD-compressed 16-bit CNN accelerator on PYNQ-Z2 (manuscript in preparation)</li>
+            <li>PYNQ-Z2 reliable board-to-board link, FPGA and 45 nm ASIC flows</li>
+          </ul>
+        </div>
+        <div class="card p-gutter-lg md:col-span-2">
+          <h2 class="font-headline text-title-lg mb-gutter-sm">Technical skills</h2>
+          <div class="flex flex-wrap gap-gutter-xs">
+            <span class="tag">Verilog HDL</span><span class="tag">Vitis HLS (C++)</span><span class="tag">Vivado IP Integrator</span><span class="tag">Zynq-7000 / PYNQ</span>
+            <span class="tag">AXI4, AXI4-Lite, AXI DMA</span><span class="tag">Fixed-point arithmetic</span><span class="tag">Python / NumPy</span>
+            <span class="tag">Cadence Xcelium</span><span class="tag">Genus</span><span class="tag">Conformal LEC</span><span class="tag">Innovus</span><span class="tag">GPDK045</span>
+          </div>
+        </div>
+      </div>
+      <p class="text-label-sm muted">Education, appointments and awards are in the full CV.</p>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact" class="scroll-mt-20 grid lg:grid-cols-3 gap-gutter-xl border-t line pt-section">
+    <div class="flex flex-col gap-gutter-md">
+      <span class="eyebrow">Contact</span>
+      <h2 class="font-headline text-headline-md">Get in touch</h2>
+      <p class="muted">For project supervision, collaboration, invited talks or questions about the course material.</p>
+      <ul class="flex flex-col gap-gutter-md text-body-md">
+        <li class="flex gap-gutter-sm"><span class="material-symbols-outlined accent" aria-hidden="true">apartment</span><span>Vardhaman College of Engineering<br><span class="muted">Hyderabad, Telangana, India</span></span></li>
+        <li class="flex gap-gutter-sm"><span class="material-symbols-outlined accent" aria-hidden="true">mail</span><span id="email-line"></span></li>
+      </ul>
+    </div>
+    <form id="contact-form" class="lg:col-span-2 card p-gutter-lg grid md:grid-cols-2 gap-gutter-md">
+      <label class="flex flex-col gap-gutter-xs"><span class="text-label-sm">Your name</span><input id="c-name" required class="field" autocomplete="name"></label>
+      <label class="flex flex-col gap-gutter-xs"><span class="text-label-sm">Your email</span><input id="c-email" type="email" required class="field" autocomplete="email"></label>
+      <label class="md:col-span-2 flex flex-col gap-gutter-xs"><span class="text-label-sm">Topic</span>
+        <select id="c-topic" class="field"><option>Student project / internship</option><option>Research collaboration</option><option>Course material</option><option>Invited talk / workshop</option><option>Other</option></select></label>
+      <label class="md:col-span-2 flex flex-col gap-gutter-xs"><span class="text-label-sm">Message</span><textarea id="c-msg" rows="5" required class="field"></textarea></label>
+      <div class="md:col-span-2 flex flex-wrap items-center gap-gutter-md">
+        <button type="submit" class="btn btn-primary"><span class="material-symbols-outlined" aria-hidden="true">send</span>Open in my email app</button>
+        <span id="c-status" class="text-label-sm muted">The message opens in your own email app; nothing is stored on this site.</span>
+      </div>
+    </form>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+<script src="assets/site.js"></script>
+<script>
+(function () {
+  // Set your public contact email here.
+  const CONTACT_EMAIL = '';
+  const $ = (id) => document.getElementById(id);
+  $('email-line').innerHTML = CONTACT_EMAIL
+    ? `<a class="primary hover:underline" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`
+    : '<span class="muted">[Add your public email in contact.html]</span>';
+  $('contact-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!CONTACT_EMAIL) { $('c-status').textContent = 'The site owner has not set a contact email yet.'; $('c-status').className = 'text-label-sm warn'; return; }
+    const subject = `[${$('c-topic').value}] from ${$('c-name').value}`;
+    const body = `${$('c-msg').value}\n\n— ${$('c-name').value} <${$('c-email').value}>`;
+    location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  });
+})();
+</script>
+</body>
+</html>

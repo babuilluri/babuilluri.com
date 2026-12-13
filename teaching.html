@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teaching &amp; GitHub — Dr. Babu Illuri</title>
+  <meta name="claude:search" content="Course pages for Verilog HDL and FPGA and PYNQ-Z2 system design, listing 50 lectures by unit with lecture-note links, plus a list of code repositories. Course syllabus and teaching portfolio.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script src="assets/tw-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="teaching" class="font-body antialiased">
+<div id="site-header"></div>
+
+<main class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-xl lg:py-section flex flex-col gap-section">
+  <header id="teaching" class="flex flex-col gap-gutter-sm max-w-3xl scroll-mt-20">
+    <span class="eyebrow">Teaching // course material</span>
+    <h1 class="font-headline text-headline-lg-mobile lg:text-headline-lg">Teaching</h1>
+    <p class="text-body-lg muted">Two complete courses, each with 25 lecture decks in five units and a full set of lecture notes with figures, waveforms and worked examples.</p>
+  </header>
+
+  <section id="courses" class="grid lg:grid-cols-2 gap-gutter-xl"></section>
+
+  <section class="panel p-gutter-lg grid md:grid-cols-3 gap-gutter-lg">
+    <div><h2 class="font-headline text-title-lg">How the courses connect</h2><p class="muted text-body-md mt-gutter-xs">Verilog HDL comes first. The FPGA &amp; PYNQ course then puts those skills on a real Zynq board.</p></div>
+    <div><h3 class="font-headline text-title-md">Labs use real projects</h3><p class="muted text-body-md mt-gutter-xs">The board-to-board link and the CNN accelerator are built from the same modules taught in class: UART, FSMs, AXI, DMA and HLS.</p></div>
+    <div><h3 class="font-headline text-title-md">Same RTL, two targets</h3><p class="muted text-body-md mt-gutter-xs">Advanced students take their Verilog through the Cadence flow on the <a class="primary hover:underline" href="asic-projects.html">ASIC Projects</a> page.</p></div>
+  </section>
+
+  <!-- GitHub -->
+  <section id="github" class="scroll-mt-20 flex flex-col gap-gutter-lg border-t line pt-section">
+    <div class="flex flex-col gap-gutter-xs max-w-3xl">
+      <span class="eyebrow">GitHub // open source</span>
+      <h2 class="font-headline text-headline-md">Code repositories</h2>
+      <p class="muted">Each project contains the source, testbenches, build scripts and a guide.</p>
+      <a href="https://github.com/babuilluri" class="btn btn-ghost w-fit mt-gutter-sm"><span class="material-symbols-outlined" aria-hidden="true">code</span>github.com/babuilluri</a>
+    </div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-gutter-md" id="repos"></div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+<script src="assets/site.js"></script>
+<script>
+(function () {
+  const COURSES = [
+    {
+      id: 'verilog', title: 'Verilog HDL', icon: 'code_blocks', pdf: 'assets/downloads/Verilog_HDL_Lecture_Notes.pdf',
+      blurb: 'Hardware description from first principles: modeling at gate, dataflow and behavioral level, timing, FSMs and user-defined primitives.',
+      units: [
+        ['Unit I · Introduction to HDL', ['Introduction to Hardware Description Languages', 'Hierarchical Modeling Concepts', 'Lexical Conventions', 'Data Types I: Value Set, Nets, Registers and Vectors', 'Data Types II: Integer, Real, Time, Arrays, Memories, Parameters', 'Modules, Ports and Modeling Styles']],
+        ['Unit II · Structural (Gate-Level) Modeling', ['Gate Primitives', 'Gate Delays', 'Module Instantiation and Hierarchy: Adders', 'Gate-Level Design Examples: Multiplexer and Decoder']],
+        ['Unit III · Dataflow Modeling', ['Continuous Assignments', 'Expressions, Operands and Operators I', 'Operators II: Equality, Bitwise, Reduction and Shift', 'Operators III: Concatenation, Replication, Conditional and Precedence', 'Dataflow Design Examples']],
+        ['Unit IV · Behavioral Modeling', ['Structured Procedures: initial and always', 'Procedural Assignments: Blocking and Non-Blocking', 'Timing Controls', 'Conditional Statements: if-else and case', 'Loops, Sequential and Parallel Blocks', 'Behavioral Examples: Flip-Flops, Counters and Shift Registers', 'Behavioral Examples: Finite State Machines']],
+        ['Unit V · Advanced Concepts', ['Compiler Directives', 'User-Defined Primitives I: Combinational UDPs', 'User-Defined Primitives II: Sequential UDPs']],
+      ],
+    },
+    {
+      id: 'fpga', title: 'FPGA & PYNQ-Z2 System Design with Vivado', icon: 'developer_board', pdf: 'assets/downloads/FPGA_PYNQ_Vivado_Lecture_Notes.pdf',
+      blurb: 'From FPGA architecture to running custom hardware from Python: Zynq SoC, Vivado flow, overlays, AXI, DMA, co-design and HLS.',
+      units: [
+        ['Unit I · PYNQ-Z2, FPGA and SoC Fundamentals', ['Introduction to FPGAs and Reconfigurable Computing', 'FPGA Architecture: Logic, Memory, DSP and Routing', 'System-on-Chip and the Zynq-7000 Architecture', 'The PYNQ-Z2 Board', 'Getting Started: Booting PYNQ and Using Jupyter']],
+        ['Unit II · PYNQ Framework and Vivado Basics', ['The PYNQ Framework: Architecture and Software Stack', 'Vivado Design Suite Overview and Design Flow', 'Creating RTL Projects, Constraints and Simulation', 'IP Integrator and Block Designs for Zynq', 'Synthesis, Implementation, Timing and Bitstream Generation']],
+        ['Unit III · Overlays and Communication Interfaces', ['The Overlay Concept in PYNQ', 'Building a Custom Overlay from Vivado to Python', 'The AMBA AXI Protocol Family', 'Zynq PS–PL Interfaces: Ports, Clocks and Interrupts', 'Peripheral Interfaces: GPIO, UART, SPI and I²C']],
+        ['Unit IV · Memory, Data Management and Co-Design', ['Memory Architecture of the Zynq SoC', 'MMIO and Register-Level Access from Python', 'Contiguous Memory Allocation and Cache Coherency', 'Direct Memory Access with AXI DMA', 'Hardware–Software Co-Design: Principles and Partitioning']],
+        ['Unit V · HLS, Case Studies and PYNQ Libraries', ['High-Level Synthesis for Accelerator Design', 'Co-Design Case Study: Accelerating a FIR Filter', 'PYNQ Python Libraries I: Base Overlay, GPIO and Interrupts', 'PYNQ Python Libraries II: Video, Audio, Pmod and Logictools', 'Performance Measurement, Debugging and Best Practices']],
+      ],
+    },
+  ];
+  let n;
+  document.getElementById('courses').innerHTML = COURSES.map((c) => {
+    n = 0;
+    return `<article class="card p-gutter-lg flex flex-col gap-gutter-md" id="course-${c.id}">
+      <div class="flex items-start gap-gutter-md">
+        <span class="material-symbols-outlined text-headline-lg accent shrink-0" aria-hidden="true">${c.icon}</span>
+        <div><h2 class="font-headline text-headline-md">${c.title}</h2><p class="muted text-body-md mt-gutter-xs">${c.blurb}</p></div>
+      </div>
+      <div class="flex flex-wrap gap-gutter-xs"><span class="tag">25 lectures</span><span class="tag">5 units</span><span class="tag">notes + slides</span></div>
+      <div class="flex flex-col gap-gutter-xs">
+        ${c.units.map(([u, ls], i) => `<details class="panel"${i === 0 ? ' open' : ''}>
+          <summary class="cursor-pointer px-gutter-md py-gutter-sm font-headline text-title-md flex justify-between items-center">${u}<span class="font-mono text-label-sm muted">${ls.length} lectures</span></summary>
+          <ol class="px-gutter-md pb-gutter-md flex flex-col gap-1">${ls.map((l) => `<li class="flex gap-gutter-sm text-body-md"><span class="font-mono text-label-sm accent pt-1 w-8 shrink-0">L${String(++n).padStart(2, '0')}</span><span>${l}</span></li>`).join('')}</ol>
+        </details>`).join('')}
+      </div>
+      <a href="${c.pdf}" class="btn btn-primary w-fit mt-auto"><span class="material-symbols-outlined" aria-hidden="true">picture_as_pdf</span>Download lecture notes (PDF, 5.6 MB)</a>
+    </article>`;
+  }).join('');
+
+  const REPOS = [
+    ['cnn_svd_fpga', 'SVD-compressed 16-bit CNN accelerator: training, fine-tuning, bit-exact model, HLS kernel and PYNQ host.', ['Python', 'C++ HLS'], 'fpga-projects.html#cnn-svd'],
+    ['pynq_z2_board_link', 'Reliable board-to-board packet link in Verilog with AXI4-Lite, Python driver, testbenches and Cadence ASIC scripts.', ['Verilog', 'Tcl', 'Python'], 'fpga-projects.html#board-link'],
+    ['verilog_lecture_notes', 'Source and build scripts for the Verilog HDL notes and 25 lecture decks, with generated figures and waveforms.', ['Python', 'Course'], '#course-verilog'],
+    ['fpga_pynq_lecture_notes', 'Source and build scripts for the FPGA & PYNQ-Z2 notes and 25 lecture decks.', ['Python', 'Course'], '#course-fpga'],
+  ];
+  document.getElementById('repos').innerHTML = REPOS.map(([name, d, tags, href]) => `
+    <a href="${href}" class="card card-hover p-gutter-lg flex flex-col gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined accent" aria-hidden="true">folder_code</span><span class="font-mono text-title-md">${name}</span></div>
+      <p class="muted text-body-md">${d}</p>
+      <div class="flex flex-wrap gap-gutter-xs mt-auto pt-gutter-sm">${tags.map((t) => `<span class="tag">${t}</span>`).join('')}</div>
+    </a>`).join('');
+})();
+</script>
+</body>
+</html>

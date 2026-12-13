@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Demos — Dr. Babu Illuri</title>
+  <meta name="claude:search" content="Interactive hardware demos that run in the browser: a packet builder with retransmission simulation, a UART waveform drawer, an SVD rank accuracy explorer and a fixed-point quantizer. Visitors move sliders and type values to see results. Educational digital-design playground.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script src="assets/tw-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="demos" class="font-body antialiased">
+<div id="site-header"></div>
+
+<main class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-xl lg:py-section flex flex-col gap-section">
+  <header class="flex flex-col gap-gutter-sm max-w-3xl">
+    <span class="eyebrow">Interactive demos // runs in your browser</span>
+    <h1 class="font-headline text-headline-lg-mobile lg:text-headline-lg">Interactive Demos</h1>
+    <p class="text-body-lg muted">Small models of the lab's hardware. Each one follows the same rules as the real design, so you can see what the circuit does before you build it.</p>
+    <nav class="flex flex-wrap gap-gutter-xs mt-gutter-sm" aria-label="Demos on this page">
+      <a class="chip" href="#packet">Packet builder &amp; ARQ</a>
+      <a class="chip" href="#uart">UART waveform</a>
+      <a class="chip" href="#svd">SVD rank explorer</a>
+      <a class="chip" href="#fxp">Fixed-point quantizer</a>
+    </nav>
+  </header>
+
+  <!-- 1. Packet builder + ARQ -->
+  <section id="packet" class="scroll-mt-20 card p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg">
+    <div class="flex flex-col gap-gutter-xs">
+      <span class="eyebrow">Demo 01 · Board-to-board link</span>
+      <h2 class="font-headline text-headline-md">Packet builder and stop-and-wait ARQ</h2>
+      <p class="muted max-w-3xl">Type a message. The framer splits it into DATA packets of up to 16 bytes: SOF 0xA5, TYPE, SEQ, LEN, DATA and
+        CHK = (TYPE + SEQ + LEN + DATA) mod 256. Then send it over a noisy wire: a lost packet or ACK means a retransmit after the 10 ms timer, up to 4 attempts.</p>
+    </div>
+    <div class="grid lg:grid-cols-3 gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-md">
+        <label class="flex flex-col gap-gutter-xs"><span class="text-label-sm">Message</span>
+          <input id="pk-msg" class="field" value="Hello PYNQ-Z2!" maxlength="64"></label>
+        <label class="flex flex-col gap-gutter-xs"><span class="text-label-sm">Starting sequence number: <span id="pk-seq-v" class="font-mono"></span></span>
+          <input id="pk-seq" type="range" min="0" max="255" value="1"></label>
+        <label class="flex flex-col gap-gutter-xs"><span class="text-label-sm">Chance a frame is lost on the wire: <span id="pk-loss-v" class="font-mono"></span></span>
+          <input id="pk-loss" type="range" min="0" max="80" value="25"></label>
+        <div class="flex gap-gutter-sm">
+          <button id="pk-send" class="btn btn-primary" type="button"><span class="material-symbols-outlined" aria-hidden="true">send</span>Send</button>
+          <button id="pk-clear" class="btn btn-ghost" type="button">Clear log</button>
+        </div>
+      </div>
+      <div class="lg:col-span-2 flex flex-col gap-gutter-md">
+        <div id="pk-packets" class="flex flex-col gap-gutter-sm"></div>
+        <div class="flex flex-wrap gap-gutter-md text-label-sm muted">
+          <span><span class="inline-block w-3 h-3 rounded-sm align-middle" style="background:var(--primary)"></span> SOF</span>
+          <span><span class="inline-block w-3 h-3 rounded-sm align-middle" style="background:var(--violet)"></span> TYPE / SEQ / LEN</span>
+          <span><span class="inline-block w-3 h-3 rounded-sm align-middle border line"></span> DATA</span>
+          <span><span class="inline-block w-3 h-3 rounded-sm align-middle" style="background:var(--accent)"></span> CHK</span>
+        </div>
+        <div id="pk-log" class="code" style="min-height:140px;max-height:260px;overflow-y:auto;white-space:pre-wrap" aria-live="polite">Press Send to transmit the packets.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. UART waveform -->
+  <section id="uart" class="scroll-mt-20 card p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg">
+    <div class="flex flex-col gap-gutter-xs">
+      <span class="eyebrow">Demo 02 · uart_tx.v</span>
+      <h2 class="font-headline text-headline-md">UART 8-N-1 frame on the wire</h2>
+      <p class="muted max-w-3xl">The line idles high. A frame is one start bit (0), eight data bits sent LSB first, and one stop bit (1). At 115200 baud each bit lasts 8.68 µs,
+        so a 10-bit frame takes 86.8 µs. The receiver samples in the middle of each bit after a 2-flip-flop synchroniser.</p>
+    </div>
+    <div class="flex flex-wrap items-end gap-gutter-md">
+      <label class="flex flex-col gap-gutter-xs"><span class="text-label-sm">Byte (character, 0x.., or decimal)</span>
+        <input id="ua-in" class="field font-mono" style="width:200px" value="0xA5"></label>
+      <div class="flex flex-wrap gap-gutter-xs" id="ua-quick"></div>
+    </div>
+    <div class="overflow-x-auto"><svg id="ua-svg" viewBox="0 0 880 170" class="w-full" style="min-width:640px" role="img" aria-label="UART waveform"></svg></div>
+    <p id="ua-info" class="font-mono text-mono-md muted"></p>
+  </section>
+
+  <!-- 3. SVD rank explorer -->
+  <section id="svd" class="scroll-mt-20 card p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg">
+    <div class="flex flex-col gap-gutter-xs">
+      <span class="eyebrow">Demo 03 · CNN-SVD accelerator</span>
+      <h2 class="font-headline text-headline-md">SVD rank explorer</h2>
+      <p class="muted max-w-3xl">FC1 (256 × 256) and FC2 (256 × 32) are replaced by rank-r factors A·B. Pick a rank to see the measured MNIST accuracy
+        with post-training SVD and after low-rank fine-tuning (16-bit fixed point, 10,000 test images), and how many FC weights remain.</p>
+    </div>
+    <div class="grid lg:grid-cols-3 gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs"><span class="text-label-sm">Rank r</span><div id="svd-ranks" class="flex flex-wrap gap-gutter-xs"></div></div>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <div class="panel p-gutter-md"><div class="text-label-sm muted">Post-training</div><div id="svd-a" class="stat" style="font-size:26px"></div></div>
+          <div class="panel p-gutter-md"><div class="text-label-sm muted">Fine-tuned</div><div id="svd-b" class="stat ok" style="font-size:26px;color:var(--ok)"></div></div>
+          <div class="panel p-gutter-md"><div class="text-label-sm muted">FC1 + FC2 weights</div><div id="svd-p" class="stat" style="font-size:22px"></div></div>
+          <div class="panel p-gutter-md"><div class="text-label-sm muted">FC weight reduction</div><div id="svd-r" class="stat" style="font-size:22px"></div></div>
+        </div>
+        <p id="svd-note" class="text-label-sm muted"></p>
+      </div>
+      <div class="lg:col-span-2"><svg id="svd-svg" viewBox="0 0 640 300" class="w-full" role="img" aria-label="Accuracy against SVD rank"></svg></div>
+    </div>
+  </section>
+
+  <!-- 4. Fixed-point quantizer -->
+  <section id="fxp" class="scroll-mt-20 card p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg">
+    <div class="flex flex-col gap-gutter-xs">
+      <span class="eyebrow">Demo 04 · fxp.py / ap_fixed</span>
+      <h2 class="font-headline text-headline-md">Fixed-point quantizer</h2>
+      <p class="muted max-w-3xl">A signed fixed-point word has W bits, of which F are fraction bits. Choose rounding (round to nearest or truncate toward −∞)
+        and overflow handling (saturate or wrap), as with <code class="font-mono">ap_fixed&lt;W, W−F, AP_RND/AP_TRN, AP_SAT/AP_WRAP&gt;</code>.</p>
+    </div>
+    <div class="grid lg:grid-cols-2 gap-gutter-lg">
+      <div class="grid sm:grid-cols-2 gap-gutter-md content-start">
+        <label class="flex flex-col gap-gutter-xs sm:col-span-2"><span class="text-label-sm">Real value</span><input id="fx-x" class="field font-mono" value="3.14159"></label>
+        <label class="flex flex-col gap-gutter-xs"><span class="text-label-sm">Word length W: <span id="fx-w-v" class="font-mono"></span></span><input id="fx-w" type="range" min="4" max="24" value="16"></label>
+        <label class="flex flex-col gap-gutter-xs"><span class="text-label-sm">Fraction bits F: <span id="fx-f-v" class="font-mono"></span></span><input id="fx-f" type="range" min="0" max="23" value="10"></label>
+        <label class="flex flex-col gap-gutter-xs"><span class="text-label-sm">Rounding</span>
+          <select id="fx-q" class="field"><option value="rnd">Round (AP_RND)</option><option value="trn">Truncate (AP_TRN)</option></select></label>
+        <label class="flex flex-col gap-gutter-xs"><span class="text-label-sm">Overflow</span>
+          <select id="fx-o" class="field"><option value="sat">Saturate (AP_SAT)</option><option value="wrap">Wrap (AP_WRAP)</option></select></label>
+      </div>
+      <div class="flex flex-col gap-gutter-md">
+        <div id="fx-bits" class="flex flex-wrap gap-1" aria-label="Bit pattern"></div>
+        <table class="tbl"><tbody id="fx-out"></tbody></table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+<script src="assets/site.js"></script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const hex = (b) => '0x' + b.toString(16).toUpperCase().padStart(2, '0');
+  const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ---------- 1. Packet builder + ARQ ---------- */
+  function buildPackets() {
+    const bytes = Array.from(new TextEncoder().encode($('pk-msg').value));
+    let seq = +$('pk-seq').value;
+    const out = [];
+    for (let i = 0; i < Math.max(bytes.length, 1); i += 16) {
+      const data = bytes.slice(i, i + 16);
+      if (!data.length) break;
+      const chk = (0x01 + seq + data.length + data.reduce((a, b) => a + b, 0)) & 0xFF;
+      out.push({ seq, data, chk });
+      seq = (seq + 1) & 0xFF;
+    }
+    return out;
+  }
+  function renderPackets() {
+    $('pk-seq-v').textContent = $('pk-seq').value;
+    $('pk-loss-v').textContent = $('pk-loss').value + '%';
+    const pk = buildPackets();
+    $('pk-packets').innerHTML = pk.length ? pk.map((p, n) => {
+      const cell = (v, bg, fg, title) => `<span class="byte" title="${title}" style="${bg ? `background:${bg};color:${fg};border-color:${bg}` : ''}">${hex(v)}</span>`;
+      const head = cell(0xA5, 'var(--primary)', 'var(--on-primary)', 'SOF') + cell(0x01, 'var(--violet)', 'var(--bg)', 'TYPE = DATA') +
+        cell(p.seq, 'var(--violet)', 'var(--bg)', 'SEQ') + cell(p.data.length, 'var(--violet)', 'var(--bg)', 'LEN');
+      const data = p.data.map((b) => cell(b, '', '', b >= 32 && b < 127 ? `'${String.fromCharCode(b)}'` : 'byte')).join('');
+      const chk = cell(p.chk, 'var(--accent)', 'var(--bg)', 'CHK');
+      return `<div><div class="text-label-sm muted mb-1">Packet ${n + 1} · ${p.data.length + 5} bytes · ${((p.data.length + 5) * 10 / 115.2).toFixed(2)} ms on the wire</div><div class="flex flex-wrap gap-1">${head}${data}${chk}</div></div>`;
+    }).join('') : '<p class="muted">Type a message to build packets.</p>';
+  }
+  let busy = false;
+  async function sendAll() {
+    if (busy) return; busy = true; $('pk-send').disabled = true;
+    const loss = +$('pk-loss').value / 100;
+    const log = $('pk-log');
+    const pk = buildPackets();
+    log.textContent = '';
+    const line = (s, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; d.textContent = s; log.appendChild(d); log.scrollTop = log.scrollHeight; };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    let t = 0, ok = 0;
+    for (const p of pk) {
+      let delivered = false, done = false;
+      for (let tries = 1; tries <= 4 && !done; tries++) {
+        const dataLost = Math.random() < loss;
+        line(`t=${t.toFixed(1).padStart(6)} ms  A → DATA(seq=${p.seq}, len=${p.data.length})  try ${tries}`);
+        await wait(260);
+        t += (p.data.length + 5) * 10 / 115.2;
+        if (dataLost) { line(`             ✗ frame corrupted on the wire, B drops it (bad CHK)`, 'bad'); t += 10; line(`t=${t.toFixed(1).padStart(6)} ms  A: 10 ms ACK timer expired`, 'warn'); await wait(200); continue; }
+        line(`             B: checksum OK${delivered ? ', duplicate, delivered only once' : ', payload stored, RX_AVAIL=1'}`);
+        delivered = true;
+        const ackLost = Math.random() < loss;
+        line(`             B → ACK(seq=${p.seq})`);
+        await wait(200);
+        t += 50 / 115.2;
+        if (ackLost) { line(`             ✗ ACK lost`, 'bad'); t += 10; line(`t=${t.toFixed(1).padStart(6)} ms  A: 10 ms ACK timer expired`, 'warn'); await wait(200); continue; }
+        line(`t=${t.toFixed(1).padStart(6)} ms  A: ACK(seq=${p.seq}) received → TX_OK, TX_TRIES=${tries}`, 'ok');
+        done = true; ok++;
+      }
+      if (!done) { line(`             A: no ACK after 4 tries → TX_FAIL`, 'bad'); break; }
+    }
+    line(`==== ${ok}/${pk.length} packets acknowledged, ${t.toFixed(1)} ms total ====`, ok === pk.length ? 'ok' : 'bad');
+    busy = false; $('pk-send').disabled = false;
+  }
+  ['pk-msg', 'pk-seq', 'pk-loss'].forEach((id) => $(id).addEventListener('input', renderPackets));
+  $('pk-send').addEventListener('click', sendAll);
+  $('pk-clear').addEventListener('click', () => { $('pk-log').textContent = 'Press Send to transmit the packets.'; });
+  renderPackets();
+
+  /* ---------- 2. UART waveform ---------- */
+  function parseByte(s) {
+    s = s.trim();
+    if (/^0x[0-9a-f]{1,2}$/i.test(s)) return parseInt(s, 16);
+    if (/^\d{1,3}$/.test(s) && +s < 256) return +s;
+    if (s.length >= 1) return s.charCodeAt(0) & 0xFF;
+    return 0;
+  }
+  function drawUart() {
+    const v = parseByte($('ua-in').value);
+    const bits = [1, 0]; for (let i = 0; i < 8; i++) bits.push((v >> i) & 1); bits.push(1, 1);
+    const labels = ['idle', 'start', 'D0', 'D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7', 'stop', 'idle'];
+    const x0 = 20, w = 70, hi = 40, lo = 110;
+    let path = `M ${x0} ${bits[0] ? hi : lo}`, cells = '';
+    bits.forEach((b, i) => {
+      const x = x0 + i * w, y = b ? hi : lo;
+      path += ` L ${x} ${y} L ${x + w} ${y}`;
+      const isData = i >= 2 && i <= 9;
+      cells += `<rect x="${x}" y="20" width="${w}" height="110" style="fill:${i === 1 || i === 10 ? 'var(--surface-mid)' : 'transparent'};stroke:var(--line)" stroke-dasharray="3 4"/>`;
+      cells += `<text x="${x + w / 2}" y="150" text-anchor="middle" style="fill:var(--muted);font:12px Inter">${labels[i]}</text>`;
+      if (i > 0 && i < 11) cells += `<text x="${x + w / 2}" y="${b ? 32 : 102}" text-anchor="middle" style="fill:${isData ? 'var(--accent)' : 'var(--text)'};font:700 13px 'Space Mono'">${b}</text>`;
+      if (i > 0 && i < 11) cells += `<circle cx="${x + w / 2}" cy="${y}" r="3.5" style="fill:var(--violet)"><title>mid-bit sample</title></circle>`;
+    });
+    $('ua-svg').innerHTML = cells + `<path d="${path}" style="fill:none;stroke:var(--primary);stroke-width:3;stroke-linejoin:round"/>` +
+      `<text x="${x0}" y="14" style="fill:var(--muted);font:11px 'Space Mono'">TX line (1 = 3.3 V)   • = receiver mid-bit sample</text>`;
+    const ch = v >= 32 && v < 127 ? ` '${String.fromCharCode(v)}'` : '';
+    $('ua-info').textContent = `${hex(v)}${ch} = ${v.toString(2).padStart(8, '0')}b (MSB…LSB) → sent LSB first as ${bits.slice(2, 10).join('')} · frame 86.8 µs at 115200 baud`;
+  }
+  $('ua-quick').innerHTML = [['SOF', '0xA5'], ['DATA', '0x01'], ['ACK', '0x02'], ["'P'", 'P'], ['0x00', '0x00'], ['0xFF', '0xFF']]
+    .map(([l, v]) => `<button type="button" class="chip" data-v="${v}">${l}</button>`).join('');
+  $('ua-quick').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { $('ua-in').value = b.dataset.v; drawUart(); } });
+  $('ua-in').addEventListener('input', drawUart);
+  drawUart();
+
+  /* ---------- 3. SVD rank explorer (measured data from results/mnist) ---------- */
+  const SVD = [
+    { r: 2, a: 14.51, b: 81.73, p: 1280 + 384, seeds: 5 },
+    { r: 4, a: 36.21, b: 97.94, p: 2560 + 768, seeds: 1 },
+    { r: 6, a: 42.25, b: 98.62, p: 3840 + 1152, seeds: 5 },
+    { r: 8, a: 74.81, b: 99.07, p: 5120 + 1536, seeds: 1 },
+    { r: 10, a: 81.62, b: 99.14, p: 6400 + 1920, seeds: 5 },
+  ];
+  const DENSE = 65536 + 8192, BASE = 99.16;
+  let rSel = 6;
+  function drawSvd() {
+    $('svd-ranks').innerHTML = SVD.map((d) => `<button type="button" class="chip${d.r === rSel ? ' active' : ''}" data-r="${d.r}">r = ${d.r}</button>`).join('');
+    const d = SVD.find((x) => x.r === rSel);
+    $('svd-a').textContent = d.a.toFixed(2) + '%';
+    $('svd-b').textContent = d.b.toFixed(2) + '%';
+    $('svd-p').textContent = d.p.toLocaleString();
+    $('svd-r').textContent = (100 * (1 - d.p / DENSE)).toFixed(1) + '%';
+    $('svd-note').textContent = `Dense FC1 + FC2 hold ${DENSE.toLocaleString()} weights at ${BASE}% accuracy. Fine-tuning changes only the values of A and B, so hardware cost and latency stay the same. Fine-tuned value at r = ${d.r}: ${d.seeds === 5 ? 'mean of five seeds' : 'single run'}.`;
+    const W = 640, H = 300, L = 48, R = 16, T = 20, B = 40, iw = W - L - R, ih = H - T - B;
+    const gw = iw / SVD.length, bw = gw * 0.3;
+    const y = (v) => T + ih - (v / 100) * ih;
+    let s = '';
+    [0, 25, 50, 75, 100].forEach((g) => { s += `<line x1="${L}" x2="${W - R}" y1="${y(g)}" y2="${y(g)}" style="stroke:var(--line)" stroke-width="1"/><text x="${L - 8}" y="${y(g) + 4}" text-anchor="end" style="fill:var(--muted);font:11px Inter">${g}%</text>`; });
+    s += `<line x1="${L}" x2="${W - R}" y1="${y(BASE)}" y2="${y(BASE)}" style="stroke:var(--warn)" stroke-dasharray="5 4"/><text x="${W - R}" y="${y(BASE) - 5}" text-anchor="end" style="fill:var(--warn);font:11px Inter">dense baseline 99.16%</text>`;
+    SVD.forEach((d, i) => {
+      const cx = L + gw * i + gw / 2, sel = d.r === rSel, op = sel ? 1 : 0.55;
+      s += `<g data-r="${d.r}" style="cursor:pointer">`;
+      s += `<rect x="${cx - bw - 2}" y="${y(d.a)}" width="${bw}" height="${y(0) - y(d.a)}" rx="3" style="fill:var(--muted);opacity:${op}"><title>r=${d.r} post-training ${d.a}%</title></rect>`;
+      s += `<rect x="${cx + 2}" y="${y(d.b)}" width="${bw}" height="${y(0) - y(d.b)}" rx="3" style="fill:var(--accent);opacity:${op}"><title>r=${d.r} fine-tuned ${d.b}%</title></rect>`;
+      s += `<rect x="${cx - gw / 2}" y="${T}" width="${gw}" height="${ih}" style="fill:transparent"/>`;
+      s += `<text x="${cx}" y="${H - B + 18}" text-anchor="middle" style="fill:${sel ? 'var(--text)' : 'var(--muted)'};font:${sel ? 700 : 400} 12px Inter">r = ${d.r}</text></g>`;
+    });
+    s += `<rect x="${L}" y="${H - 14}" width="10" height="10" style="fill:var(--muted)"/><text x="${L + 14}" y="${H - 5}" style="fill:var(--muted);font:11px Inter">post-training SVD</text>`;
+    s += `<rect x="${L + 140}" y="${H - 14}" width="10" height="10" style="fill:var(--accent)"/><text x="${L + 154}" y="${H - 5}" style="fill:var(--muted);font:11px Inter">after low-rank fine-tuning</text>`;
+    $('svd-svg').innerHTML = s;
+  }
+  const pickRank = (e) => { const t = e.target.closest('[data-r]'); if (t) { rSel = +t.dataset.r; drawSvd(); } };
+  $('svd-ranks').addEventListener('click', pickRank);
+  $('svd-svg').addEventListener('click', pickRank);
+  drawSvd();
+
+  /* ---------- 4. Fixed-point quantizer ---------- */
+  function quant() {
+    const W = +$('fx-w').value;
+    if (+$('fx-f').value > W - 1) $('fx-f').value = W - 1;
+    $('fx-f').max = W - 1;
+    const F = +$('fx-f').value;
+    $('fx-w-v').textContent = W; $('fx-f-v').textContent = F;
+    const x = parseFloat($('fx-x').value);
+    const lsb = Math.pow(2, -F), maxI = Math.pow(2, W - 1) - 1, minI = -Math.pow(2, W - 1);
+    if (!isFinite(x)) { $('fx-out').innerHTML = '<tr><td class="bad">Enter a number.</td></tr>'; $('fx-bits').innerHTML = ''; return; }
+    let n = $('fx-q').value === 'rnd' ? Math.floor(x / lsb + 0.5) : Math.floor(x / lsb);
+    let flag = '';
+    if (n > maxI || n < minI) {
+      flag = $('fx-o').value === 'sat' ? 'saturated' : 'wrapped';
+      if ($('fx-o').value === 'sat') n = n > maxI ? maxI : minI;
+      else { const m = Math.pow(2, W); n = ((n - minI) % m + m) % m + minI; }
+    }
+    const q = n * lsb, err = q - x;
+    const u = n < 0 ? n + Math.pow(2, W) : n;
+    const bits = u.toString(2).padStart(W, '0');
+    $('fx-bits').innerHTML = bits.split('').map((b, i) => {
+      const role = i === 0 ? 'sign' : i < W - F ? 'int' : 'frac';
+      const bg = role === 'sign' ? 'var(--violet)' : role === 'int' ? 'var(--primary)' : 'var(--accent)';
+      return `<span class="byte" style="min-width:26px;padding:6px 4px;background:${b === '1' ? bg : 'transparent'};color:${b === '1' ? 'var(--bg)' : 'var(--muted)'};border-color:${bg}" title="${role}">${b}</span>`;
+    }).join('') + `<div class="w-full text-label-sm muted mt-1">sign · ${W - F - 1} integer bits · ${F} fraction bits</div>`;
+    const fmt = (v) => (Math.abs(v) < 1e-4 && v !== 0 ? v.toExponential(3) : +v.toPrecision(8)).toString();
+    $('fx-out').innerHTML = [
+      ['Stored integer', `${n}${flag ? ` <span class="warn">(${flag})</span>` : ''}`],
+      ['Quantized value', fmt(q)],
+      ['Error', `<span class="${Math.abs(err) > lsb ? 'bad' : ''}">${fmt(err)}</span>`],
+      ['Resolution (1 LSB)', fmt(lsb)],
+      ['Range', `${fmt(minI * lsb)} … ${fmt(maxI * lsb)}`],
+      ['Hex', '0x' + u.toString(16).toUpperCase().padStart(Math.ceil(W / 4), '0')],
+    ].map(([k, v]) => `<tr><td class="muted">${k}</td><td class="num font-mono">${v}</td></tr>`).join('');
+  }
+  ['fx-x', 'fx-w', 'fx-f', 'fx-q', 'fx-o'].forEach((id) => $(id).addEventListener('input', quant));
+  quant();
+})();
+</script>
+</body>
+</html>

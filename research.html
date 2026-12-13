@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Research Lab — Dr. Babu Illuri</title>
+  <meta name="claude:search" content="Research lab overview for FPGA and ASIC intelligent-hardware work. It explains research themes, the model-to-board methodology, and a results table for an SVD-compressed CNN accelerator, with zoomable figures. Academic lab page.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+  <script src="assets/tw-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body data-page="research" class="font-body antialiased">
+<div id="site-header"></div>
+
+<main class="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg py-gutter-xl lg:py-section flex flex-col gap-section">
+  <header class="flex flex-col gap-gutter-sm max-w-3xl">
+    <span class="eyebrow">Research lab // FPGA &amp; ASIC intelligent hardware</span>
+    <h1 class="font-headline text-headline-lg-mobile lg:text-headline-lg">How the lab works</h1>
+    <p class="text-body-lg muted">One method runs through every project: write a software reference first, build hardware
+      that matches it bit for bit, measure on a real board, and keep everything reproducible so a student can rebuild it from scratch.</p>
+  </header>
+
+  <!-- Themes -->
+  <section>
+    <h2 class="font-headline text-headline-md mb-gutter-lg">Research themes</h2>
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+      <div class="card p-gutter-lg flex flex-col gap-gutter-sm">
+        <span class="material-symbols-outlined text-headline-md accent" aria-hidden="true">neurology</span>
+        <h3 class="font-headline text-title-md">Edge-AI accelerators</h3>
+        <p class="muted text-body-md">CNN inference on small Zynq-7020 parts with 4.9 Mb of BRAM: PE arrays, burst-loaded weights and DDR3 through the HP ports.</p>
+      </div>
+      <div class="card p-gutter-lg flex flex-col gap-gutter-sm">
+        <span class="material-symbols-outlined text-headline-md accent" aria-hidden="true">compress</span>
+        <h3 class="font-headline text-title-md">Model compression</h3>
+        <p class="muted text-body-md">Truncated SVD of fully connected layers, retrained under the hardware's exact 16-bit formats, plus word-length studies.</p>
+      </div>
+      <div class="card p-gutter-lg flex flex-col gap-gutter-sm">
+        <span class="material-symbols-outlined text-headline-md accent" aria-hidden="true">verified</span>
+        <h3 class="font-headline text-title-md">Bit-exact verification</h3>
+        <p class="muted text-body-md">Golden models that follow the HLS loop order and ap_fixed rounding, so C-sim, RTL co-sim and board results compare with zero tolerance.</p>
+      </div>
+      <div class="card p-gutter-lg flex flex-col gap-gutter-sm">
+        <span class="material-symbols-outlined text-headline-md accent" aria-hidden="true">lan</span>
+        <h3 class="font-headline text-title-md">Reliable interconnect</h3>
+        <p class="muted text-body-md">Packet links with framing, checksums, ACK/retransmit and flow control, exposed to Linux as AXI4-Lite peripherals.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pipeline -->
+  <section class="grid lg:grid-cols-5 gap-gutter-xl items-start">
+    <div class="lg:col-span-2 flex flex-col gap-gutter-md">
+      <span class="eyebrow">Methodology</span>
+      <h2 class="font-headline text-headline-md">From a trained model to a measured board</h2>
+      <ol class="flex flex-col gap-gutter-md">
+        <li class="flex gap-gutter-sm"><span class="tag h-fit">01</span><span><strong>Train and compress.</strong> <span class="muted">Train in float, take the SVD of the FC layers, fine-tune the low-rank factors.</span></span></li>
+        <li class="flex gap-gutter-sm"><span class="tag h-fit">02</span><span><strong>Quantize.</strong> <span class="muted">Pick per-layer 16-bit formats and model rounding and saturation exactly.</span></span></li>
+        <li class="flex gap-gutter-sm"><span class="tag h-fit">03</span><span><strong>Export.</strong> <span class="muted">Write weights and test vectors as binary files for the HLS testbench.</span></span></li>
+        <li class="flex gap-gutter-sm"><span class="tag h-fit">04</span><span><strong>Synthesize.</strong> <span class="muted">Vitis HLS → IP → Vivado block design → bitstream and .hwh.</span></span></li>
+        <li class="flex gap-gutter-sm"><span class="tag h-fit">05</span><span><strong>Run on PYNQ.</strong> <span class="muted">A Python host loads the overlay, moves buffers and checks results against the golden model.</span></span></li>
+      </ol>
+    </div>
+    <figure class="fig lg:col-span-3">
+      <img src="assets/img/cnn_complete_process.png" alt="Complete process of the CNN SVD FPGA project, from training to PYNQ-Z2 deployment" loading="lazy">
+      <figcaption>The complete CNN-SVD process, from training in Python to deployment on the PYNQ-Z2. Click to enlarge.</figcaption>
+    </figure>
+  </section>
+
+  <!-- Key results -->
+  <section>
+    <div class="flex flex-col gap-gutter-xs mb-gutter-lg">
+      <span class="eyebrow">Selected results</span>
+      <h2 class="font-headline text-headline-md">What fine-tuning buys back</h2>
+      <p class="muted max-w-3xl">Post-training SVD at small ranks discards most of a layer's energy, and accuracy collapses. Retraining the
+        two factors while the convolution layers stay frozen recovers it, with the same hardware, the same weight count and the same latency.</p>
+    </div>
+    <div class="card overflow-x-auto">
+      <table class="tbl">
+        <thead><tr><th>Mode</th><th>Precision</th><th class="num">SVD rank</th><th class="num">Weight memory</th><th class="num">Latency (cycles, model)</th><th class="num">Accuracy, post-training</th><th class="num">Accuracy, fine-tuned</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>float32</td><td class="num">—</td><td class="num">403.1 KB</td><td class="num">489,916</td><td class="num">99.16%</td><td class="num">—</td></tr>
+          <tr><td>2</td><td>fixed16</td><td class="num">—</td><td class="num">201.5 KB</td><td class="num">280,828</td><td class="num">99.16%</td><td class="num">—</td></tr>
+          <tr><td>3</td><td>fixed16</td><td class="num">2</td><td class="num">57.4 KB</td><td class="num">191,300</td><td class="num bad">14.51%</td><td class="num">81.73%</td></tr>
+          <tr><td>4</td><td>fixed16</td><td class="num">6</td><td class="num">64.1 KB</td><td class="num">196,564</td><td class="num bad">42.25%</td><td class="num ok"><strong>98.62%</strong></td></tr>
+          <tr><td>5</td><td>fixed16</td><td class="num">10</td><td class="num">70.7 KB</td><td class="num">201,828</td><td class="num warn">81.62%</td><td class="num ok"><strong>99.14%</strong></td></tr>
+        </tbody>
+      </table>
+      <p class="text-label-sm muted p-gutter-md">MNIST, 10,000 test images. Fine-tuned values are the mean of five seeds, evaluated with the bit-accurate 16-bit model.
+        Latency comes from the analytical cycle model of the HLS code and is not a board measurement. Modes 1–5 follow the accelerator of
+        Yanamala and Pullakandam (Int. J. Circuit Theory and Applications, 2024, doi:10.1002/cta.3957), which this work reproduces and extends.</p>
+    </div>
+    <div class="grid md:grid-cols-3 gap-gutter-lg mt-gutter-lg">
+      <figure class="fig"><img src="assets/img/cnn_fig_rank_sweep.png" alt="Accuracy against SVD rank" loading="lazy"><figcaption>Accuracy against SVD rank, post-training.</figcaption></figure>
+      <figure class="fig"><img src="assets/img/cnn_fig_svd_finetune.png" alt="Accuracy before and after low-rank fine-tuning" loading="lazy"><figcaption>Before and after low-rank fine-tuning.</figcaption></figure>
+      <figure class="fig"><img src="assets/img/cnn_fig_accuracy_radar.png" alt="Multi-metric radar comparison of the five modes" loading="lazy"><figcaption>Multi-metric radar across the five modes.</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- Facilities -->
+  <section class="grid md:grid-cols-2 gap-gutter-lg">
+    <div class="panel p-gutter-lg">
+      <h2 class="font-headline text-title-lg mb-gutter-sm">Hardware platform</h2>
+      <ul class="text-body-md muted list-disc pl-5 space-y-1">
+        <li>PYNQ-Z2 boards with the Xilinx Zynq XC7Z020 (dual Cortex-A9 + Artix-7 fabric)</li>
+        <li>53,200 LUTs, 220 DSP48E1 slices, 140 × 36 Kb BRAM per device</li>
+        <li>PMOD and Arduino headers for board-to-board and sensor experiments</li>
+        <li>PYNQ Linux image with Jupyter for Python-driven overlays</li>
+      </ul>
+    </div>
+    <div class="panel p-gutter-lg">
+      <h2 class="font-headline text-title-lg mb-gutter-sm">Design tools</h2>
+      <ul class="text-body-md muted list-disc pl-5 space-y-1">
+        <li>AMD Vivado and Vitis HLS 2025.2: synthesis, implementation, IP Integrator</li>
+        <li>Cadence Xcelium, Genus, Conformal LEC and Innovus for the ASIC flow</li>
+        <li>GPDK045 (gsclib045) 45 nm university kit</li>
+        <li>Yosys + PyRTL for simulation on machines without an HDL simulator</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card p-gutter-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-md">
+    <div>
+      <h2 class="font-headline text-title-lg">Students and collaborators</h2>
+      <p class="muted text-body-md">B.Tech and M.Tech students interested in FPGA accelerators or ASIC implementation are welcome to get in touch about projects.</p>
+    </div>
+    <a href="contact.html#contact" class="btn btn-primary shrink-0"><span class="material-symbols-outlined" aria-hidden="true">mail</span>Get in touch</a>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+<script src="assets/site.js"></script>
+</body>
+</html>

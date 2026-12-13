@@ -48,8 +48,7 @@
 (function () {
   const COURSES = [
     {
-      id: 'verilog', title: 'Verilog HDL', icon: 'code_blocks', pdf: 'assets/downloads/Verilog_HDL_Lecture_Notes.pdf',
-      blurb: 'Hardware description from first principles: modeling at gate, dataflow and behavioral level, timing, FSMs and user-defined primitives.',
+      id: 'verilog', title: 'Verilog HDL', icon: 'code_blocks',      blurb: 'Hardware description from first principles: modeling at gate, dataflow and behavioral level, timing, FSMs and user-defined primitives.',
       units: [
         ['Unit I · Introduction to HDL', ['Introduction to Hardware Description Languages', 'Hierarchical Modeling Concepts', 'Lexical Conventions', 'Data Types I: Value Set, Nets, Registers and Vectors', 'Data Types II: Integer, Real, Time, Arrays, Memories, Parameters', 'Modules, Ports and Modeling Styles']],
         ['Unit II · Structural (Gate-Level) Modeling', ['Gate Primitives', 'Gate Delays', 'Module Instantiation and Hierarchy: Adders', 'Gate-Level Design Examples: Multiplexer and Decoder']],
@@ -59,8 +58,7 @@
       ],
     },
     {
-      id: 'fpga', title: 'FPGA & PYNQ-Z2 System Design with Vivado', icon: 'developer_board', pdf: 'assets/downloads/FPGA_PYNQ_Vivado_Lecture_Notes.pdf',
-      blurb: 'From FPGA architecture to running custom hardware from Python: Zynq SoC, Vivado flow, overlays, AXI, DMA, co-design and HLS.',
+      id: 'fpga', title: 'FPGA & PYNQ-Z2 System Design with Vivado', icon: 'developer_board',      blurb: 'From FPGA architecture to running custom hardware from Python: Zynq SoC, Vivado flow, overlays, AXI, DMA, co-design and HLS.',
       units: [
         ['Unit I · PYNQ-Z2, FPGA and SoC Fundamentals', ['Introduction to FPGAs and Reconfigurable Computing', 'FPGA Architecture: Logic, Memory, DSP and Routing', 'System-on-Chip and the Zynq-7000 Architecture', 'The PYNQ-Z2 Board', 'Getting Started: Booting PYNQ and Using Jupyter']],
         ['Unit II · PYNQ Framework and Vivado Basics', ['The PYNQ Framework: Architecture and Software Stack', 'Vivado Design Suite Overview and Design Flow', 'Creating RTL Projects, Constraints and Simulation', 'IP Integrator and Block Designs for Zynq', 'Synthesis, Implementation, Timing and Bitstream Generation']],
@@ -85,7 +83,7 @@
           <ol class="px-gutter-md pb-gutter-md flex flex-col gap-1">${ls.map((l) => `<li class="flex gap-gutter-sm text-body-md"><span class="font-mono text-label-sm accent pt-1 w-8 shrink-0">L${String(++n).padStart(2, '0')}</span><span>${l}</span></li>`).join('')}</ol>
         </details>`).join('')}
       </div>
-      <a href="${c.pdf}" class="btn btn-primary w-fit mt-auto"><span class="material-symbols-outlined" aria-hidden="true">picture_as_pdf</span>Download lecture notes (PDF, 5.6 MB)</a>
+      <a href="#" data-notes="${c.id}" class="btn btn-primary w-fit mt-auto"><span class="material-symbols-outlined" aria-hidden="true">picture_as_pdf</span>Get lecture notes (PDF) · ₹49</a>
     </article>`;
   }).join('');
 
